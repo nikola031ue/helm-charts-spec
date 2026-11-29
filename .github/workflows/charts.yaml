@@ -220,7 +220,8 @@ jobs:
             [ "$(kubectl auth can-i list "$r" -n default --as "$sa")" = no ]
           done
           kubectl -n ci-shophub get prometheusrule shophub-platform
-          kubectl -n ci-shophub get configmap shophub-dashboard-platform
+          kubectl -n ci-shophub get configmap shophub-dashboard-platform shophub-dashboard-payments
+          kubectl -n ci-shophub get servicemonitor shophub
           [ "$(kubectl -n ci-shop-operator get alertmanagerconfig platform-alerts \
             -o jsonpath='{.spec.receivers[0].discordConfigs[0].apiURL.name}')" = platform-alerts-discord-webhook ]
       - name: Shop delete guard and egress policy (shop-operator 0.5.0, spec 005 D-4, R13)

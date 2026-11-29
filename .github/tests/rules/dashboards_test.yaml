@@ -1,0 +1,54 @@
+# Dashboard queries (spec 006 FR-003, SC-006): a shop's copies all report the same orders, which
+# must be counted once. check-rules.sh fails if a query here is not in a dashboard.
+rule_files: [rules.yaml]
+evaluation_interval: 30s
+tests:
+  - interval: 30s
+    input_series:
+      - {series: 'shop_orders{shop="a", state="waiting", pod="a-1"}', values: '2x10'}
+      - {series: 'shop_orders{shop="a", state="waiting", pod="a-2"}', values: '2x10'}
+      - {series: 'shop_orders{shop="a", state="waiting", pod="a-3"}', values: '2x10'}
+      - {series: 'shop_orders{shop="a", state="paid", pod="a-1"}', values: '3x10'}
+      - {series: 'shop_orders{shop="a", state="paid", pod="a-2"}', values: '3x10'}
+      - {series: 'shop_orders{shop="a", state="paid", pod="a-3"}', values: '3x10'}
+      - {series: 'shop_orders{shop="a", state="expired", pod="a-1"}', values: '1x10'}
+      - {series: 'shop_orders{shop="a", state="expired", pod="a-2"}', values: '1x10'}
+      - {series: 'shop_orders{shop="a", state="expired", pod="a-3"}', values: '1x10'}
+      - {series: 'shop_orders{shop="b", state="waiting", pod="b-1"}', values: '5x10'}
+      - {series: 'shop_orders{shop="b", state="paid", pod="b-1"}', values: '0x10'}
+      - {series: 'shop_orders{shop="b", state="expired", pod="b-1"}', values: '0x10'}
+      # c has no numbers (its database fails): it must show as such, not as 0 orders.
+      - {series: 'shophub_shop_condition{shop="a", type="Ready", reason="Available"}', values: '1x10'}
+      - {series: 'shophub_shop_condition{shop="b", type="Ready", reason="Available"}', values: '1x10'}
+      - {series: 'shophub_shop_condition{shop="c", type="Ready", reason="Available"}', values: '1x10'}
+    promql_expr_test:
+      - expr: sum(max by (shop) (shop_orders{state="waiting"}))
+        eval_time: 2m
+        exp_samples: [{labels: '{}', value: 7}]
+      - expr: sum(max by (shop) (shop_orders{state="paid"}))
+        eval_time: 2m
+        exp_samples: [{labels: '{}', value: 3}]
+      - expr: sum(max by (shop) (shop_orders{state="expired"}))
+        eval_time: 2m
+        exp_samples: [{labels: '{}', value: 1}]
+      - expr: max by (shop, state) (shop_orders)
+        eval_time: 2m
+        exp_samples:
+          - {labels: '{shop="a", state="waiting"}', value: 2}
+          - {labels: '{shop="a", state="paid"}', value: 3}
+          - {labels: '{shop="a", state="expired"}', value: 1}
+          - {labels: '{shop="b", state="waiting"}', value: 5}
+          - {labels: '{shop="b", state="paid"}', value: 0}
+          - {labels: '{shop="b", state="expired"}', value: 0}
+      - expr: max by (shop) (shop_orders{state="waiting"})
+        eval_time: 2m
+        exp_samples:
+          - {labels: '{shop="a"}', value: 2}
+          - {labels: '{shop="b"}', value: 5}
+      - expr: count(max by (shop) (shophub_shop_condition{type="Ready"}) unless on (shop) shop_orders) or vector(0)
+        eval_time: 2m
+        exp_samples: [{labels: '{}', value: 1}]
+      # The per-shop dashboard: its own shop only (the operator replaces __SHOP__).
+      - expr: max(shop_orders{shop="__SHOP__", state="waiting"})
+        eval_time: 2m
+        exp_samples: []

@@ -60,17 +60,23 @@ service:
   port: 80
   targetPort: 8080
 
+# The metrics' own port (spec 006 FR-006): in the Service, not in the Ingress.
+metrics:
+  port: 8082
+
 ingress:
   enabled: true
   className: traefik
   annotations: {}
 
-# The app pods accept TCP 8080 only from the Traefik pods (rendered from ingress.yaml).
+# The app pods accept TCP 8080 only from the Traefik pods, metrics only from Prometheus (rendered from ingress.yaml).
 networkPolicy:
   enabled: true
   traefikNamespace: traefik
   traefikPodLabels:
     app.kubernetes.io/name: traefik
+  # Prometheus' pods in this namespace may reach the metrics port, and only that one.
+  prometheusNamespace: monitoring
 
 resources:
   requests:
