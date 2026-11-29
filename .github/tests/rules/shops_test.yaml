@@ -1,0 +1,584 @@
+# promtool tests of the shop rules (run by .github/scripts/check-rules.sh).
+rule_files: [rules.yaml]
+evaluation_interval: 1m
+tests:
+  - name: healthy shops on both databases
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_shop_condition{shop="sb", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sb"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sb"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sb-db-1"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sb", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ShopNotReady
+        exp_alerts: []
+
+  - name: the condition is false; only that shop, and it clears
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x4 0x20 1x30'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_shop_condition{shop="sb", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sb"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sb"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sb-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sb", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+      - eval_time: 25m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+      - eval_time: 26m
+        alertname: ShopNotReady
+        exp_alerts: []
+
+  - name: a changed reason doesn't start again
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Progressing", pod="ksm"}'
+        values: '0x7'
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="DatabaseProvisioning", pod="ksm"}'
+        values: '_x8 0x30'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+
+  - name: nine minutes of rollout are fine
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x4 0x8 1x40'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x4 1x8 2x40'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ShopNotReady
+        exp_alerts: []
+
+  - name: a copy is missing while the condition still says ready (operator down)
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x4 1x40'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_shop_condition{shop="sb", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sb"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sb"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sb-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sb", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+
+  - name: the Deployment is gone
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+
+  - name: a Deployment of that name elsewhere doesn't count
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="other", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="other", deployment="sa"}'
+        values: '2x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+
+  - name: more copies than wanted during a rollout are fine
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '3x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ShopNotReady
+        exp_alerts: []
+
+  - name: the database has no ready copy, Redis
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x4 0x40'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_shop_condition{shop="sb", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sb"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sb"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sb-redis-0"}'
+        values: '1x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sb", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+
+  - name: the database has no ready copy, PostgreSQL
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-db-1"}'
+        values: '1x4 0x40'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+
+  - name: the database's pod is gone altogether
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '1x4 _x40'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+
+  - name: a new database pod name doesn't matter
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '1x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-db-1"}'
+        values: '1x10 0x50'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-db-2"}'
+        values: '_x10 1x50'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: ShopNotReady
+        exp_alerts: []
+
+  - name: a shop being deleted
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '0x60'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '0x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '0x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '1795960000x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ShopNotReady
+        exp_alerts: []
+
+  - name: a deleted shop's alert ends
+    interval: 1m
+    input_series:
+      - series: 'shophub_shop_condition{shop="sa", namespace="shops", type="Ready", reason="Ready", pod="ksm"}'
+        values: '0x15'
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '0x15'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x15'
+      - series: 'kube_pod_status_ready{namespace="shops", condition="true", pod="sa-redis-0"}'
+        values: '0x15'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x12 1795960000x3'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ShopNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, shop: sa}
+            exp_annotations: {summary: "The shop sa has not been ready for 10 minutes."}
+      - eval_time: 13m
+        alertname: ShopNotReady
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: ShopNotReady
+        exp_alerts: []
+
+  - name: a shop that never had a condition
+    interval: 1m
+    input_series:
+      - series: 'kube_deployment_status_replicas_available{namespace="shops", deployment="sa"}'
+        values: '0x60'
+      - series: 'kube_deployment_spec_replicas{namespace="shops", deployment="sa"}'
+        values: '2x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ShopNotReady
+        exp_alerts: []
+
+  - name: normal reading, 90 s behind
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '-90+60x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+
+  - name: reading stops for one shop
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '-90+60x10 510x40'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_created{shop="sb", wallet="sb-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sb", wallet="sb-w1", namespace="shops"}'
+        values: '-90+60x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sb", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+      - eval_time: 14m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: PaymentsNotRead
+        exp_alerts:
+          - exp_labels: {severity: critical, shop: sa}
+            exp_annotations: {summary: "Payments to the shop sa are not being read. Orders paid now are recognised only after it recovers."}
+      - eval_time: 40m
+        alertname: PaymentsNotRead
+        exp_alerts:
+          - exp_labels: {severity: critical, shop: sa}
+            exp_annotations: {summary: "Payments to the shop sa are not being read. Orders paid now are recognised only after it recovers."}
+
+  - name: and resumes
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '-90+60x10 510x9 1110+60x40'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 17m
+        alertname: PaymentsNotRead
+        exp_alerts:
+          - exp_labels: {severity: critical, shop: sa}
+            exp_annotations: {summary: "Payments to the shop sa are not being read. Orders paid now are recognised only after it recovers."}
+      - eval_time: 21m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+
+  - name: exactly five minutes are fine
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '-300+60x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+
+  - name: a Wallet that is never read
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: PaymentsNotRead
+        exp_alerts:
+          - exp_labels: {severity: critical, shop: sa}
+            exp_annotations: {summary: "Payments to the shop sa are not being read. Orders paid now are recognised only after it recovers."}
+
+  - name: a new Wallet, whose reading starts five minutes before it
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '_x10 600x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '_x10 300x3 870+60x40'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+      - eval_time: 14m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+
+  - name: payments are off
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_condition{shop="sa", wallet="sa-w1", type="PaymentsWatching", reason="TokenNotConfigured"}'
+        values: '0x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+
+  - name: off for one shop only
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_condition{shop="sa", wallet="sa-w1", type="PaymentsWatching", reason="TokenNotConfigured"}'
+        values: '0x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_created{shop="sb", wallet="sb-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_condition{shop="sb", wallet="sb-w1", type="PaymentsWatching", reason="Starting"}'
+        values: '0x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sb", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: PaymentsNotRead
+        exp_alerts:
+          - exp_labels: {severity: critical, shop: sb}
+            exp_annotations: {summary: "Payments to the shop sb are not being read. Orders paid now are recognised only after it recovers."}
+
+  - name: an old Wallet that is not read counts, next to a new one that is
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '-90x60'
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w2", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sa", wallet="sa-w2", namespace="shops"}'
+        values: '-90+60x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: PaymentsNotRead
+        exp_alerts:
+          - exp_labels: {severity: critical, shop: sa}
+            exp_annotations: {summary: "Payments to the shop sa are not being read. Orders paid now are recognised only after it recovers."}
+
+  - name: a shop being deleted
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_scanned_through_time{shop="sa", wallet="sa-w1", namespace="shops"}'
+        values: '-90x60'
+      - series: 'shophub_shop_deletion_timestamp{shop="sa", namespace="shops"}'
+        values: '5x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+
+  - name: a Wallet without a shop
+    interval: 1m
+    input_series:
+      - series: 'shophub_wallet_created{wallet="w", namespace="shops"}'
+        values: '0x60'
+      - series: 'shophub_wallet_created{wallet="w2", namespace="shops", shop=""}'
+        values: '0x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+
+  - name: no shop at all
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet"}'
+        values: '1x60'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: PaymentsNotRead
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: ShopNotReady
+        exp_alerts: []
+
