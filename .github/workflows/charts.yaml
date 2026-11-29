@@ -48,6 +48,23 @@ jobs:
             helm template ci "$c" | bash .github/scripts/check-images.sh
             echo "::endgroup::"
           done
+      - name: Render the monitoring objects (spec 006); without the CRDs there are none (FR-022)
+        run: |
+          set -euo pipefail
+          for c in shophub shophub-discord; do
+            helm template ci "charts/$c" --api-versions monitoring.coreos.com/v1 \
+              --api-versions monitoring.coreos.com/v1alpha1 > /tmp/with.yaml
+            kubeconform -strict -ignore-missing-schemas -summary < /tmp/with.yaml
+            grep -q 'monitoring.coreos.com/' /tmp/with.yaml
+            helm template ci "charts/$c" > /tmp/without.yaml
+            if grep -qE 'monitoring.coreos.com/|grafana_dashboard' /tmp/without.yaml; then
+              echo "$c renders monitoring objects without the CRDs"; exit 1
+            fi
+          done
+          helm template ci charts/shophub --api-versions monitoring.coreos.com/v1 \
+            | yq eval-all 'select(.kind == "ConfigMap" and .metadata.labels.grafana_dashboard == "1") | .data[]' - | jq -es 'length >= 1' >/dev/null
+      - name: Alert rules (promtool)
+        run: bash .github/scripts/check-rules.sh
       - name: No appVersion latest
         run: bash .github/scripts/check-images.sh --charts charts/*/
       - name: Test image checker
@@ -174,6 +191,20 @@ jobs:
           [ "$(kubectl auth can-i get secrets -n ci-shophub --as "$sa")" = no ]
           [ "$(kubectl auth can-i create shops.shophub.io -n default --as "$sa")" = no ]
           [ "$(kubectl auth can-i create pods -n shops --as "$sa")" = no ]
+      - name: Monitoring objects once the CRDs exist (spec 006 FR-022; same version as kube-state)
+        run: |
+          set -euo pipefail
+          [ "$(kubectl get crd -o name | grep -c monitoring.coreos.com || true)" -eq 0 ]
+          helm install prometheus-crds oci://ghcr.io/prometheus-community/charts/prometheus-operator-crds --version 33.0.2 \
+            -n monitoring --create-namespace --wait --timeout 5m
+          kubectl wait --for=condition=Established --timeout=60s \
+            crd/prometheusrules.monitoring.coreos.com crd/alertmanagerconfigs.monitoring.coreos.com
+          helm upgrade shophub charts/shophub -n ci-shophub --wait --timeout 5m
+          helm upgrade shophub-discord charts/shophub-discord -n ci-shop-operator --wait --timeout 5m
+          kubectl -n ci-shophub get prometheusrule shophub-platform
+          kubectl -n ci-shophub get configmap shophub-dashboard-platform
+          [ "$(kubectl -n ci-shop-operator get alertmanagerconfig platform-alerts \
+            -o jsonpath='{.spec.receivers[0].discordConfigs[0].apiURL.name}')" = platform-alerts-discord-webhook ]
       - name: Shop delete guard and egress policy (shop-operator 0.5.0, spec 005 D-4, R13)
         run: |
           set -euo pipefail

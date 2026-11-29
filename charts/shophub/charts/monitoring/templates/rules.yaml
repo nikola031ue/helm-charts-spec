@@ -1,0 +1,74 @@
+{{- if .Capabilities.APIVersions.Has "monitoring.coreos.com/v1" }}
+{{- $op := .Values.operator }}
+# Rendered only where the monitoring CRDs exist (spec 006 FR-022). Tested with promtool:
+# .github/tests/rules/. Nothing here relies on the operator reporting about itself (K-5).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-platform
+  labels:
+    app.kubernetes.io/name: monitoring
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  groups:
+    - name: platform
+      rules:
+        # A missing metric counts as down, not as healthy.
+        - alert: OperatorDown
+          expr: |
+            (sum(kube_deployment_status_replicas_available{namespace="{{ $op.namespace }}", deployment="{{ $op.deployment }}"}) or vector(0)) < 1
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: The shop-operator has no running copy. Payments are not recognised and shops are not managed.
+        - alert: ShopHubDown
+          expr: |
+            (sum(kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}", deployment="{{ .Values.shophubDeployment }}"}) or vector(0)) < 1
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: ShopHub has no running copy. Owners can't use the panel.
+    - name: cluster
+      rules:
+        # status="true" is 0 both when the condition is false and when it is unknown.
+        - alert: NodeNotReady
+          expr: max by (node) (kube_node_status_condition{condition="Ready", status="true"}) == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: {{ printf "Node {{ $labels.node }} is not ready." | quote }}
+        - alert: NodeMemoryLow
+          expr: min(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) < 0.10
+          for: 10m
+          labels: {severity: warning}
+          annotations:
+            summary: Less than 10% of the cluster's memory is available.
+        - alert: NodeCPUHigh
+          expr: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.90
+          for: 15m
+          labels: {severity: warning}
+          annotations:
+            summary: More than 90% of the cluster's CPU has been in use for 15 minutes.
+        - alert: NodeDiskLow
+          expr: |
+            min by (device) (node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs"} / node_filesystem_size_bytes and node_filesystem_readonly == 0) < 0.10
+          for: 10m
+          labels: {severity: warning}
+          annotations:
+            summary: {{ printf "Less than 10%% of the disk {{ $labels.device }} is free." | quote }}
+    - name: monitoring
+      rules:
+        # absent() covers a target that disappeared altogether; up == 0 one that doesn't answer.
+        - alert: TargetDown
+          expr: |
+            max by (job) (up{job=~"kubelet|kube-state-metrics|node-exporter|apiserver"}) == 0
+              or absent(up{job="kubelet"})
+              or absent(up{job="kube-state-metrics"})
+              or absent(up{job="node-exporter"})
+              or absent(up{job="apiserver"})
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: {{ printf "{{ $labels.job }} is not being measured; alerts that need it are blind." | quote }}
+{{- end }}

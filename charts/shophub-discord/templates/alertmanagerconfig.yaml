@@ -1,0 +1,27 @@
+{{- if .Capabilities.APIVersions.Has "monitoring.coreos.com/v1alpha1" }}
+# Every alert goes to this channel (spec 006 FR-017): no matcher. The webhook URL stays in the Secret
+# the operator made for the channel; Alertmanager posts to Discord itself, so this works while the
+# operator is down. Rendered only where the monitoring CRDs exist (FR-022).
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: {{ .Values.channelName }}
+  labels:
+    {{- include "shophub-discord.labels" . | nindent 4 }}
+spec:
+  receivers:
+    - name: discord
+      discordConfigs:
+        - apiURL:
+            name: {{ .Values.channelName }}-discord-webhook
+            key: url
+          sendResolved: true
+          title: {{ `'{{ if eq .Status "firing" }}FIRING{{ else }}RESOLVED{{ end }}: {{ .CommonLabels.alertname }}{{ with .CommonLabels.shop }} ({{ . }}){{ end }}'` }}
+          message: {{ `'{{ range .Alerts }}{{ .Annotations.summary }}{{ "\n" }}{{ end }}'` }}
+  route:
+    receiver: discord
+    groupBy: [alertname, shop]
+    groupWait: 30s
+    groupInterval: 1m
+    repeatInterval: 4h
+{{- end }}
