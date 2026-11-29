@@ -11,6 +11,11 @@ spec:
       {{- include "shop-operator.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      annotations:
+        # The operator looks for the monitoring CRDs and reads the template only at its start, so it restarts
+        # when either changes; it then updates every shop's dashboard and alert route.
+        checksum/dashboard: {{ .Files.Get "files/shop-dashboard.json" | sha256sum }}
+        shophub.io/monitoring: {{ .Capabilities.APIVersions.Has "monitoring.coreos.com/v1alpha1" | quote }}
       labels:
         {{- include "shop-operator.labels" . | nindent 8 }}
     spec:
@@ -27,6 +32,11 @@ spec:
           args:
             - --leader-elect
             - --health-probe-bind-address=:8081
+            - --metrics-bind-address=:8080
+            - --metrics-secure=false
+            - --dashboard-template=/etc/shop-operator/dashboard.json
+            - --monitoring-namespace={{ .Values.monitoring.namespace }}
+            - --otlp-endpoint={{ .Values.monitoring.otlpEndpoint }}
             - --shop-image={{ .Values.shopImage.repository }}
             - --shop-image-tag={{ .Values.shopImage.tag }}
             - --discord-guild-id={{ .Values.discord.guildID }}
@@ -57,6 +67,12 @@ spec:
           ports:
             - name: health
               containerPort: 8081
+            - name: metrics
+              containerPort: 8080
+          volumeMounts:
+            - name: dashboard
+              mountPath: /etc/shop-operator
+              readOnly: true
           livenessProbe:
             httpGet:
               path: /healthz
@@ -74,3 +90,9 @@ spec:
               drop: ["ALL"]
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        # Optional: without the monitoring CRDs there is no template, and shops get no dashboard.
+        - name: dashboard
+          configMap:
+            name: shop-dashboard-template
+            optional: true

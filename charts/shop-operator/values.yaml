@@ -61,6 +61,13 @@ payments:
   # A Wallet whose chain reading is further behind than this reports PaymentsWatching=Stalled.
   stallAfter: 5m
 
+# Spec 006 (operator 0.5.0): each shop's dashboard, alert route, metrics and traces.
+monitoring:
+  # Where Prometheus runs: the only peer admitted on the metrics ports. Empty admits nobody.
+  namespace: monitoring
+  # Trace endpoint passed to shops, e.g. http://tempo.monitoring:4318. Empty: no traces.
+  otlpEndpoint: ""
+
 # Spec 005 D-4: a ValidatingAdmissionPolicy that refuses deleting a Shop in shopsNamespace
 # unless it carries ShopHub's shophub.io/delete-requested annotation. Kubernetes' namespace
 # controller and garbage collector are exempt, so deleting the namespace never hangs. Needs

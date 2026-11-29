@@ -1,0 +1,48 @@
+{{- if .Capabilities.APIVersions.Has "monitoring.coreos.com/v1" }}
+# Spec 006: rendered only where the monitoring CRDs exist (FR-022).
+# The per-shop dashboard's template. No dashboard label: Grafana must not load the template itself; the
+# operator makes one labelled copy per Shop from it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-dashboard-template
+  labels:
+    {{- include "shop-operator.labels" . | nindent 4 }}
+data:
+  dashboard.json: |
+{{ .Files.Get "files/shop-dashboard.json" | indent 4 }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ include "shop-operator.fullname" . }}
+  labels:
+    {{- include "shop-operator.labels" . | nindent 4 }}
+spec:
+  jobLabel: app.kubernetes.io/name
+  selector:
+    matchLabels:
+      {{- include "shop-operator.selectorLabels" . | nindent 6 }}
+  podMetricsEndpoints:
+    - port: metrics
+---
+# Every shop's copies, also of shops created later. Shops before 0.4.0 don't listen on this port yet;
+# no alert looks at this target, so that is harmless.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: shops
+  namespace: {{ .Values.shopsNamespace }}
+  labels:
+    {{- include "shop-operator.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shop
+  podTargetLabels: [shophub.io/shop]
+  podMetricsEndpoints:
+    - port: metrics
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_label_shophub_io_shop]
+          targetLabel: shop
+{{- end }}
