@@ -29,6 +29,51 @@ spec:
           labels: {severity: critical}
           annotations:
             summary: ShopHub has no running copy. Owners can't use the panel.
+    - name: shops
+      rules:
+        # Three sources (spec 006 R5), because the Shop's own condition stays as it was while the operator
+        # is down, and the copies' readiness probe doesn't look at the database. Aggregated to the
+        # shop, so a changed reason or a replaced pod doesn't start the ten minutes again.
+        - alert: ShopNotReady
+          expr: |
+            (
+              max by (shop) (shophub_shop_condition{type="Ready"}) == 0
+              or
+              (
+                max by (shop) (shophub_shop_condition{type="Ready"})
+                unless on (shop)
+                label_replace(
+                  kube_deployment_status_replicas_available{namespace="{{ .Values.shopsNamespace }}"}
+                    >= on (namespace, deployment) kube_deployment_spec_replicas,
+                  "shop", "$1", "deployment", "(.*)")
+              )
+              or
+              (
+                max by (shop) (shophub_shop_condition{type="Ready"})
+                unless on (shop)
+                label_replace(
+                  kube_pod_status_ready{namespace="{{ .Values.shopsNamespace }}", condition="true", pod=~".+-(redis|db)-[0-9]+"} == 1,
+                  "shop", "$1", "pod", "(.+)-(redis|db)-[0-9]+")
+              )
+            )
+            unless on (shop) (max by (shop) (shophub_shop_deletion_timestamp) > 0)
+          for: 10m
+          labels: {severity: warning}
+          annotations:
+            summary: {{ printf "The shop {{ $labels.shop }} has not been ready for 10 minutes." | quote }}
+        # Grows by itself while the operator is down (K-5). Counted from the Wallet's creation at the
+        # earliest: a new Wallet's reading starts a few minutes before it.
+        - alert: PaymentsNotRead
+          expr: |
+            max by (shop) (
+              time() - max by (shop, wallet) ({__name__=~"shophub_wallet_(scanned_through_time|created)", shop!=""})
+              unless on (shop, wallet) shophub_wallet_condition{type="PaymentsWatching", reason="TokenNotConfigured"}
+            ) > 300
+            unless on (shop) (max by (shop) (shophub_shop_deletion_timestamp) > 0)
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: {{ printf "Payments to the shop {{ $labels.shop }} are not being read. Orders paid now are recognised only after it recovers." | quote }}
     - name: cluster
       rules:
         # status="true" is 0 both when the condition is false and when it is unknown.
