@@ -1,0 +1,7 @@
+# Where the things the rules watch run.
+operator:
+  namespace: shop-operator-system
+  deployment: shop-operator
+# The ShopHub Deployment; its namespace is the release's.
+shophubDeployment: shophub
+shopsNamespace: shops

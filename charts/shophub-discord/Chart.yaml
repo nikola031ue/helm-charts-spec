@@ -5,5 +5,5 @@ description: >-
   per-Shop channels. Requires the shop-operator CRDs.
 type: application
 # Chart version — SemVer, bump on every change, never republish an existing version.
-version: 0.2.0
+version: 0.3.0
 appVersion: "0.1.0"

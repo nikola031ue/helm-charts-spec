@@ -26,6 +26,7 @@ helm-charts
         ├── Chart.yaml
         ├── values.yaml
         ├── charts/
+        │   └── monitoring/   # dashboards and alert rules (spec 006)
         └── templates/
             ├── NOTES.txt
             ├── _helpers.tpl
