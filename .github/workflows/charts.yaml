@@ -51,18 +51,24 @@ jobs:
       - name: Render the monitoring objects (spec 006); without the CRDs there are none (FR-022)
         run: |
           set -euo pipefail
-          for c in shophub shophub-discord; do
+          for c in shophub shophub-discord shop-operator; do
             helm template ci "charts/$c" --api-versions monitoring.coreos.com/v1 \
               --api-versions monitoring.coreos.com/v1alpha1 > /tmp/with.yaml
             kubeconform -strict -ignore-missing-schemas -summary < /tmp/with.yaml
             grep -q 'monitoring.coreos.com/' /tmp/with.yaml
             helm template ci "charts/$c" > /tmp/without.yaml
-            if grep -qE 'monitoring.coreos.com/|grafana_dashboard' /tmp/without.yaml; then
+            if grep -v '^#' /tmp/without.yaml | yq eval-all -N 'select(.apiVersion == "monitoring.coreos.com/*" or .metadata.labels.grafana_dashboard == "1" or .metadata.name == "shop-dashboard-template") | .kind' - | grep -q .; then
               echo "$c renders monitoring objects without the CRDs"; exit 1
             fi
           done
           helm template ci charts/shophub --api-versions monitoring.coreos.com/v1 \
             | yq eval-all 'select(.kind == "ConfigMap" and .metadata.labels.grafana_dashboard == "1") | .data[]' - | jq -es 'length >= 1' >/dev/null
+          # The per-shop template: valid JSON, its own shop only, not loaded by Grafana itself.
+          helm template ci charts/shop-operator --api-versions monitoring.coreos.com/v1 > /tmp/op.yaml
+          yq -N 'select(.kind == "ConfigMap" and .metadata.name == "shop-dashboard-template") | .data."dashboard.json"' /tmp/op.yaml > /tmp/tpl.json
+          jq -e '.uid == "__SHOP__" and (.title | contains("__NAME__"))' /tmp/tpl.json >/dev/null
+          jq -e '[.panels[].targets[].expr | select(contains("__SHOP__") | not)] | length == 0' /tmp/tpl.json >/dev/null
+          [ "$(yq -N 'select(.metadata.name == "shop-dashboard-template") | .metadata.labels.grafana_dashboard' /tmp/op.yaml)" = null ]
       - name: Alert rules (promtool)
         run: bash .github/scripts/check-rules.sh
       - name: No appVersion latest
@@ -201,6 +207,18 @@ jobs:
             crd/prometheusrules.monitoring.coreos.com crd/alertmanagerconfigs.monitoring.coreos.com
           helm upgrade shophub charts/shophub -n ci-shophub --wait --timeout 5m
           helm upgrade shophub-discord charts/shophub-discord -n ci-shop-operator --wait --timeout 5m
+          helm upgrade shop-operator charts/shop-operator -n ci-shop-operator --wait --timeout 5m
+          kubectl -n ci-shop-operator get podmonitor shop-operator
+          kubectl -n shops get podmonitor shops
+          kubectl -n ci-shop-operator logs deploy/shop-operator | grep -q '"alertmanagerConfig":true'
+          # What the operator may do with them: in the shops namespace only.
+          sa=system:serviceaccount:ci-shop-operator:shop-operator
+          for r in configmaps alertmanagerconfigs.monitoring.coreos.com; do
+            for verb in get list watch create update patch delete; do
+              [ "$(kubectl auth can-i "$verb" "$r" -n shops --as "$sa")" = yes ] || { echo "operator cannot $verb $r"; exit 1; }
+            done
+            [ "$(kubectl auth can-i list "$r" -n default --as "$sa")" = no ]
+          done
           kubectl -n ci-shophub get prometheusrule shophub-platform
           kubectl -n ci-shophub get configmap shophub-dashboard-platform
           [ "$(kubectl -n ci-shop-operator get alertmanagerconfig platform-alerts \
@@ -208,7 +226,7 @@ jobs:
       - name: Shop delete guard and egress policy (shop-operator 0.5.0, spec 005 D-4, R13)
         run: |
           set -euo pipefail
-          kubectl -n ci-shop-operator get networkpolicy shop-operator-egress
+          kubectl -n ci-shop-operator get networkpolicy shop-operator-egress shop-operator-ingress
           shop() {
             kubectl apply -f - <<EOF
           apiVersion: shophub.io/v1alpha1
