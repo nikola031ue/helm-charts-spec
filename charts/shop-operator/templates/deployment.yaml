@@ -12,8 +12,10 @@ spec:
   template:
     metadata:
       annotations:
-        # A new template restarts the operator, which then updates every shop's dashboard.
+        # The operator looks for the monitoring CRDs and reads the template only at its start, so it restarts
+        # when either changes; it then updates every shop's dashboard and alert route.
         checksum/dashboard: {{ .Files.Get "files/shop-dashboard.json" | sha256sum }}
+        shophub.io/monitoring: {{ .Capabilities.APIVersions.Has "monitoring.coreos.com/v1alpha1" | quote }}
       labels:
         {{- include "shop-operator.labels" . | nindent 8 }}
     spec:
