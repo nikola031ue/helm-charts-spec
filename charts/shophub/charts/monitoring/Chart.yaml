@@ -4,4 +4,4 @@ description: >-
   ShopHub's monitoring objects (spec 006, Requirement 3.3): platform dashboard and alert rules for
   the prometheus-stack. A subchart, because Requirement 5.3 fixes the files in the parent's templates/.
 type: application
-version: 0.1.0
+version: 0.1.1
