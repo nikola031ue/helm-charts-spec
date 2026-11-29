@@ -44,6 +44,9 @@ spec:
             - name: http
               containerPort: {{ .Values.service.targetPort }}
               protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
           env:
             - name: DATABASE_URL
               valueFrom:
@@ -58,6 +61,8 @@ spec:
               value: {{ .Values.trustedProxyHost | quote }}
             - name: MAX_SHOPS_PER_OWNER
               value: {{ .Values.maxShopsPerOwner | quote }}
+            - name: METRICS_PORT
+              value: {{ .Values.metrics.port | quote }}
           # The app opens its port only once the database answers and the schema is in place.
           startupProbe:
             tcpSocket:

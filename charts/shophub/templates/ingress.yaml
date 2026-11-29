@@ -27,7 +27,8 @@ spec:
 {{- end }}
 {{- if .Values.networkPolicy.enabled }}
 ---
-# Who may reach the app pods: only the Traefik pods, on the app port. The database pods are not
+# Who may reach the app pods: only the Traefik pods, on the app port, and
+# Prometheus, on the metrics port. The database pods are not
 # selected, so the app still reaches them; egress is not restricted (Kubernetes API, the shops'
 # Services). Rendered here, not in networkpolicy.yaml, because Requirement 5.3 fixes the files.
 apiVersion: networking.k8s.io/v1
@@ -52,4 +53,14 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.service.targetPort }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.prometheusNamespace }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: {{ .Values.metrics.port }}
 {{- end }}
