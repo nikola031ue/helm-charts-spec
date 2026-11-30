@@ -64,6 +64,10 @@ service:
 metrics:
   port: 8082
 
+# Where traces go (spec 006 FR-023), e.g. http://tempo.monitoring:4318. Empty: no traces.
+tracing:
+  otlpEndpoint: ""
+
 ingress:
   enabled: true
   className: traefik
