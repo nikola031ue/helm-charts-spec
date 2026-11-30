@@ -41,6 +41,8 @@ req 1 "$b" 200 / 10.0.0.9 "$a" 5
 req 9 "shophub.localhost" 200 / 10.0.0.1 one 50
 add "{\"RequestHost\":\"$a\",\"RequestPa"               # cut in the middle
 add "{\"RequestHost\":\"$a\",\"DownstreamStatus\":200,\"RequestPath\":\"/\" broken,\"time\":\"2026-11-30T09:00:00Z\"}"   # damaged inside
+add "x{\"RequestHost\":\"$a\",\"DownstreamStatus\":200,\"RequestPath\":\"/\",\"time\":\"2026-11-30T09:00:00Z\"}"   # damaged at the start
+add "$(jq -nc --arg h "$a" '{DownstreamStatus: 200, RequestHost: $h, RequestPath: "/", x: 1}') {\"a\":1}"   # two in one
 jq -nc --argjson v "$values" '{streams: [{stream: {namespace: "traefik", app: "traefik", log: "access"}, values: $v}]}' \
   | curl -sf -H 'Content-Type: application/json' --data-binary @- "$url/loki/api/v1/push" || fail "push"
 
@@ -70,7 +72,7 @@ expect "$S" "$A" "Successful, 2xx and 3xx (24 h)" 51
 expect "$S" "$A" "Failed, 4xx and 5xx (24 h)" 11
 expect "$S" "$A" "Unique visitors (24 h)" 3
 expect "$S" "$A" "Traffic (24 h)" 6610
-expect "$S" "$A" "Log lines not counted (24 h)" 2
+expect "$S" "$A" "Log lines not counted (24 h)" 4
 expect "$S" "$A" "404 by path (24 h)" '[["/x",4],["/y \"z\"",2]]'
 expect "$S" "$B" "Requests (24 h)" 8
 expect "$S" "$B" "404 by path (24 h)" "[[\"/$A\",7]]"
@@ -83,7 +85,7 @@ expect "$P" "" "Successful, 2xx and 3xx (24 h)" 61
 expect "$P" "" "Failed, 4xx and 5xx (24 h)" 18
 expect "$P" "" "Unique visitors (24 h)" 5
 expect "$P" "" "Traffic (24 h)" 7100
-expect "$P" "" "Log lines not counted (24 h)" 2
+expect "$P" "" "Log lines not counted (24 h)" 4
 expect "$P" "" "404 by path (24 h)" "[[\"$a\",\"/x\",4],[\"$a\",\"/y \\\"z\\\"\",2],[\"$b\",\"/$A\",7]]"
 expect "$P" "" "Requests by target (24 h)" "[[\"${a^^}\",1],[\"$a\",61],[\"$b\",8],[\"shophub.localhost\",9]]"
 # Every Loki query of the dashboards is one of those checked above.
