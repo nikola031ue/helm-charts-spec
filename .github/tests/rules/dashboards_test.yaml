@@ -52,3 +52,60 @@ tests:
       - expr: max(shop_orders{shop="__SHOP__", state="waiting"})
         eval_time: 2m
         exp_samples: []
+  # Lines not counted, "lost" (spec 006 T024): 24 hours, exact, also what a counter already holds when it
+  # is first seen (Loki's starts with the first line it refuses).
+  # Seen first with 199; nothing more. 25 hours later it is over.
+  - interval: 30s
+    input_series:
+      - {series: 'loki_write_dropped_entries_total{reason="r0"}', values: '0x3600'}
+      - {series: 'loki_discarded_samples_total{reason="r0"}', values: '_x20 199x3500'}
+    promql_expr_test:
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 9m
+        exp_samples: [{labels: '{}', value: 0}]
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 20m
+        exp_samples: [{labels: '{}', value: 199}]
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 23h
+        exp_samples: [{labels: '{}', value: 199}]
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 25h
+        exp_samples: [{labels: '{}', value: 0}]
+  # Grows, starts again from 0 (a new process), grows: 10 + 4; and a second counter of 5.
+  - interval: 30s
+    input_series:
+      - {series: 'loki_write_dropped_entries_total{reason="r0"}', values: '0x20 10x20 0x20 4x200'}
+      - {series: 'loki_write_dropped_entries_total{reason="r1"}', values: '5x260'}
+    promql_expr_test:
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 2h
+        exp_samples: [{labels: '{}', value: 19}]
+  # Prometheus gets nothing for 20 minutes: the same 7 isn't counted twice, the 2 more are.
+  - interval: 30s
+    input_series:
+      - {series: 'loki_write_dropped_entries_total{reason="r0"}', values: '0x400'}
+      - {series: 'loki_discarded_samples_total{reason="r0"}', values: '7x40 _x40 7x40 9x200'}
+    promql_expr_test:
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 55m
+        exp_samples: [{labels: '{}', value: 7}]
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 2h
+        exp_samples: [{labels: '{}', value: 9}]
+  # Old losses, more than 24 hours ago, and 3 new ones.
+  - interval: 30s
+    input_series:
+      - {series: 'loki_write_dropped_entries_total{reason="r0"}', values: '50x3000 53x300'}
+    promql_expr_test:
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 26h
+        exp_samples: [{labels: '{}', value: 3}]
+  # The collector isn't measured: no number, not 0.
+  - interval: 30s
+    input_series:
+      - {series: 'loki_discarded_samples_total{reason="r0"}', values: '1x100'}
+    promql_expr_test:
+      - expr: sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))
+        eval_time: 30m
+        exp_samples: []

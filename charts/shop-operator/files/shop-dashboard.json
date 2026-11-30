@@ -1018,7 +1018,7 @@
           }
         },
         {
-          "expr": "sum(increase(loki_write_dropped_entries_total[24h])) + (sum(increase(loki_discarded_samples_total[24h])) or vector(0))",
+          "expr": "sum(sum_over_time((((loki_write_dropped_entries_total - last_over_time(loki_write_dropped_entries_total[24h] offset 1m)) >= 0) or (loki_write_dropped_entries_total + 0))[24h:1m])) + (sum(sum_over_time((((loki_discarded_samples_total - last_over_time(loki_discarded_samples_total[24h] offset 1m)) >= 0) or (loki_discarded_samples_total + 0))[24h:1m])) or vector(0))",
           "legendFormat": "lost",
           "datasource": {
             "type": "prometheus",
