@@ -67,8 +67,18 @@ jobs:
           helm template ci charts/shop-operator --api-versions monitoring.coreos.com/v1 > /tmp/op.yaml
           yq -N 'select(.kind == "ConfigMap" and .metadata.name == "shop-dashboard-template") | .data."dashboard.json"' /tmp/op.yaml > /tmp/tpl.json
           jq -e '.uid == "__SHOP__" and (.title | contains("__NAME__"))' /tmp/tpl.json >/dev/null
-          jq -e '[.panels[].targets[].expr | select(contains("__SHOP__") | not)] | length == 0' /tmp/tpl.json >/dev/null
+          jq -e '[.panels[] | select(.title != "Log lines not counted (24 h)") | .targets[].expr | select(contains("__SHOP__") | not)] | length == 0' /tmp/tpl.json >/dev/null
           [ "$(yq -N 'select(.metadata.name == "shop-dashboard-template") | .metadata.labels.grafana_dashboard' /tmp/op.yaml)" = null ]
+      - name: The app's route is the label "route" (spec 006 T023)
+        run: |
+          set -euo pipefail
+          for c in shophub shop-operator; do
+            helm template ci "charts/$c" --api-versions monitoring.coreos.com/v1 \
+              | yq eval-all -o=json -I=0 'select(.kind == "ServiceMonitor" or .kind == "PodMonitor")' - \
+              | jq -es '[.[].spec | (.endpoints // .podMetricsEndpoints)[].metricRelabelings // empty | map(.targetLabel // .action)] == [["route", "labeldrop"]]'
+          done
+      - name: Traffic panels against a real Loki (spec 006 SC-006)
+        run: bash .github/scripts/check-logql.sh
       - name: Alert rules (promtool)
         run: bash .github/scripts/check-rules.sh
       - name: No appVersion latest

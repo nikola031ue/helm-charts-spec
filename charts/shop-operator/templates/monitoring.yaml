@@ -45,4 +45,8 @@ spec:
       relabelings:
         - sourceLabels: [__meta_kubernetes_pod_label_shophub_io_shop]
           targetLabel: shop
+      # Prometheus' own label "endpoint" renames the app's to exported_endpoint: the route template.
+      metricRelabelings:
+        - {sourceLabels: [exported_endpoint], regex: (.+), targetLabel: route}
+        - {regex: exported_endpoint, action: labeldrop}
 {{- end }}

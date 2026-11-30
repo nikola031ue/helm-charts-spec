@@ -236,6 +236,12 @@ tests:
         values: '1x20'
       - series: 'up{job="apiserver", instance="a"}'
         values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
     alert_rule_test:
       - eval_time: 4m
         alertname: TargetDown
@@ -257,12 +263,93 @@ tests:
         values: '1x20'
       - series: 'up{job="apiserver", instance="a"}'
         values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
       - series: 'up{job="kubelet", instance="b"}'
         values: '0x20'
     alert_rule_test:
       - eval_time: 10m
         alertname: TargetDown
         exp_alerts: []
+
+  - name: traefik disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "traefik"}
+            exp_annotations: {summary: "traefik is not being measured; alerts that need it are blind."}
+
+  - name: loki disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "loki"}
+            exp_annotations: {summary: "loki is not being measured; alerts that need it are blind."}
+
+  - name: alloy disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "alloy"}
+            exp_annotations: {summary: "alloy is not being measured; alerts that need it are blind."}
 
   - name: a target disappears
     interval: 1m
@@ -272,6 +359,12 @@ tests:
       - series: 'up{job="kube-state-metrics", instance="a"}'
         values: '1x20'
       - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
         values: '1x20'
     alert_rule_test:
       - eval_time: 4m
