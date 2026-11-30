@@ -16,4 +16,8 @@ spec:
       app.kubernetes.io/instance: {{ .Release.Name }}
   endpoints:
     - port: metrics
+      # Prometheus' own label "endpoint" renames the app's to exported_endpoint: the route template.
+      metricRelabelings:
+        - {sourceLabels: [exported_endpoint], regex: (.+), targetLabel: route}
+        - {regex: exported_endpoint, action: labeldrop}
 {{- end }}

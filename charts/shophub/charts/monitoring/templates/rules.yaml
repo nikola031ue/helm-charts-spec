@@ -107,11 +107,14 @@ spec:
         # absent() covers a target that disappeared altogether; up == 0 one that doesn't answer.
         - alert: TargetDown
           expr: |
-            max by (job) (up{job=~"kubelet|kube-state-metrics|node-exporter|apiserver"}) == 0
+            max by (job) (up{job=~"kubelet|kube-state-metrics|node-exporter|apiserver|traefik|loki|alloy"}) == 0
               or absent(up{job="kubelet"})
               or absent(up{job="kube-state-metrics"})
               or absent(up{job="node-exporter"})
               or absent(up{job="apiserver"})
+              or absent(up{job="traefik"})
+              or absent(up{job="loki"})
+              or absent(up{job="alloy"})
           for: 5m
           labels: {severity: warning}
           annotations:

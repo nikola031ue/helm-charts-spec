@@ -765,6 +765,347 @@
         "overrides": []
       },
       "options": {}
+    },
+    {
+      "id": 17,
+      "title": "Requests (24 h)",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" [24h])) or vector(0)",
+          "legendFormat": "",
+          "queryType": "instant",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 18,
+      "title": "Successful, 2xx and 3xx (24 h)",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 32,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=~\"[23]..\" [24h])) or vector(0)",
+          "legendFormat": "",
+          "queryType": "instant",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 19,
+      "title": "Failed, 4xx and 5xx (24 h)",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 32,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=~\"[45]..\" [24h])) or vector(0)",
+          "legendFormat": "",
+          "queryType": "instant",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 20,
+      "title": "Unique visitors (24 h)",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(sum by (client, agent) (count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" [24h]))) or vector(0)",
+          "legendFormat": "",
+          "queryType": "instant",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value"
+      },
+      "description": "Distinct address and browser."
+    },
+    {
+      "id": 21,
+      "title": "Traffic (24 h)",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 32,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | unwrap bytes | __error__=\"\" [24h])) or vector(0)",
+          "legendFormat": "",
+          "queryType": "instant",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value"
+      },
+      "description": "Bodies of the answers."
+    },
+    {
+      "id": 22,
+      "title": "Log lines not counted (24 h)",
+      "type": "stat",
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 32,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(count_over_time({log=\"access\"} !~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` [24h])) or vector(0)) + (sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json | __error__!=\"\" [24h])) or vector(0))",
+          "legendFormat": "unreadable",
+          "queryType": "instant",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        },
+        {
+          "expr": "sum(increase(loki_write_dropped_entries_total[24h])) + (sum(increase(loki_discarded_samples_total[24h])) or vector(0))",
+          "legendFormat": "lost",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background"
+      },
+      "description": "Of the whole entry point, not of one shop. If not 0, the numbers of this row can be too low."
+    },
+    {
+      "id": 23,
+      "title": "404 by path (24 h)",
+      "type": "bargauge",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(50, sum by (path) (count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=\"404\" [24h])))",
+          "legendFormat": "{{path}}",
+          "queryType": "instant",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic"
+      }
     }
   ]
 }
