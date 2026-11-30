@@ -997,8 +997,8 @@
       "title": "Log lines not counted (24 h)",
       "type": "stat",
       "datasource": {
-        "type": "loki",
-        "uid": "loki"
+        "type": "datasource",
+        "uid": "-- Mixed --"
       },
       "gridPos": {
         "x": 20,

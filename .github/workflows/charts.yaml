@@ -77,6 +77,11 @@ jobs:
               | yq eval-all -o=json -I=0 'select(.kind == "ServiceMonitor" or .kind == "PodMonitor")' - \
               | jq -es '[.[].spec | (.endpoints // .podMetricsEndpoints)[].metricRelabelings // empty | map(.targetLabel // .action)] == [["route", "labeldrop"]]'
           done
+      - name: A panel asks the data source its queries are for
+        run: |
+          jq -es '[.[].panels[] | ([.targets[].datasource.uid] | unique) as $u
+            | select(.datasource.uid != (if ($u | length) > 1 then "-- Mixed --" else $u[0] end)) | .title] | debug | length == 0' \
+            charts/shop-operator/files/shop-dashboard.json charts/shophub/charts/monitoring/dashboards/*.json
       - name: Traffic panels against a real Loki (spec 006 SC-006)
         run: bash .github/scripts/check-logql.sh
       - name: Alert rules (promtool)
