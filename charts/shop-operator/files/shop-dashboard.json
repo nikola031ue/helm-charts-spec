@@ -783,7 +783,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" [24h])) or vector(0)",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" [24h])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -828,7 +828,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=~\"[23]..\" [24h])) or vector(0)",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=~\"[23]..\" [24h])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -873,7 +873,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=~\"[45]..\" [24h])) or vector(0)",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=~\"[45]..\" [24h])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -918,7 +918,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(sum by (client, agent) (count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" [24h]))) or vector(0)",
+          "expr": "count(sum by (client, agent) (count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" [24h]))) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -964,7 +964,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(sum_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | unwrap bytes | __error__=\"\" [24h])) or vector(0)",
+          "expr": "sum(sum_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | unwrap bytes | __error__=\"\" [24h])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -1009,7 +1009,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(count_over_time({log=\"access\"} !~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" [24h])) or vector(0)) + (sum(count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json | __error__!=\"\" [24h])) or vector(0))",
+          "expr": "(sum(count_over_time({log=\"access\"} !~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` [24h])) or vector(0)) + (sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json | __error__!=\"\" [24h])) or vector(0))",
           "legendFormat": "unreadable",
           "queryType": "instant",
           "datasource": {
@@ -1078,7 +1078,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(50, sum by (path) (count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=\"404\" [24h])))",
+          "expr": "topk(50, sum by (path) (count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` |~ \"(?i)__SHOP__\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | host=~\"(?i)__SHOP__[.]shops[.]localhost\" | status=\"404\" [24h])))",
           "legendFormat": "{{path}}",
           "queryType": "instant",
           "datasource": {

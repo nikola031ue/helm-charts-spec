@@ -755,7 +755,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" [24h])) or vector(0)",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" [24h])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -800,7 +800,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | status=~\"[23]..\" [24h])) or vector(0)",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | status=~\"[23]..\" [24h])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -845,7 +845,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | status=~\"[45]..\" [24h])) or vector(0)",
+          "expr": "sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | status=~\"[45]..\" [24h])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -890,7 +890,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(sum by (client, agent) (count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" [24h]))) or vector(0)",
+          "expr": "count(sum by (client, agent) (count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" [24h]))) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -936,7 +936,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(sum_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | unwrap bytes | __error__=\"\" [24h])) or vector(0)",
+          "expr": "sum(sum_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | unwrap bytes | __error__=\"\" [24h])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "datasource": {
@@ -981,7 +981,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(count_over_time({log=\"access\"} !~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" [24h])) or vector(0)) + (sum(count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json | __error__!=\"\" [24h])) or vector(0))",
+          "expr": "(sum(count_over_time({log=\"access\"} !~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` [24h])) or vector(0)) + (sum(count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json | __error__!=\"\" [24h])) or vector(0))",
           "legendFormat": "unreadable",
           "queryType": "instant",
           "datasource": {
@@ -1050,7 +1050,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(50, sum by (host, path) (count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | status=\"404\" [24h])))",
+          "expr": "topk(50, sum by (host, path) (count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" | status=\"404\" [24h])))",
           "legendFormat": "{{host}} {{path}}",
           "queryType": "instant",
           "datasource": {
@@ -1096,7 +1096,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(50, sum by (host) (count_over_time({log=\"access\"} |~ \"\\\"time\\\":\\\"[^\\\"]+\\\"}$\" | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" [24h])))",
+          "expr": "topk(50, sum by (host) (count_over_time({log=\"access\"} |~ `^[{](\"[A-Za-z_-]+\":(\"([^\"\\\\]|\\\\.)*\"|[0-9]+),?)+[}]$` | json host=\"RequestHost\", status=\"DownstreamStatus\", path=\"RequestPath\", client=\"ClientHost\", agent=\"[\\\"request_User-Agent\\\"]\", bytes=\"DownstreamContentSize\" | __error__=\"\" [24h])))",
           "legendFormat": "{{host}}",
           "queryType": "instant",
           "datasource": {
