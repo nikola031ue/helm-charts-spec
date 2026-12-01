@@ -46,15 +46,33 @@ shape **and** by extending `ALLOWED_CHARTS` in `.github/scripts/lib.sh` in the s
 | Chart | Purpose | Status | OCI name |
 |-------|---------|--------|----------|
 | `shop` | One Shop application per ShopHub store. Not installed from kube-state — Shops are runtime state created via the operator. | placeholder (no resources) | `oci://ghcr.io/nikola031ue/charts/shop` |
-| `shop-operator` | Shop operator and its CRDs (`Shop`, `DiscordChannel`, `Wallet`). | placeholder (no resources) | `oci://ghcr.io/nikola031ue/charts/shop-operator` |
+| `shop-operator` | Shop operator and its CRDs (`Shop`, `DiscordChannel`, `Wallet`), RBAC, the delete guard, the per-shop dashboard template and the PodMonitors. | released | `oci://ghcr.io/nikola031ue/charts/shop-operator` |
 | `shophub` | ShopHub panel (spec 004): app (2 replicas), CNPG database `shophub-db`, Ingress `shophub.localhost`, NetworkPolicy (Traefik only), Role in `shops` only. Needs the CNPG operator. Requirement 5.3 fixes its template files, so the Role and RoleBinding render from `serviceaccount.yaml`, the database from `deployment.yaml` and the NetworkPolicy from `ingress.yaml` | 0.2.0, ShopHub 0.1.0 | `oci://ghcr.io/nikola031ue/charts/shophub` |
-| `shophub-discord` | One `DiscordChannel` for platform/cluster alerts (Requirement 4.1). | placeholder (no resources) | `oci://ghcr.io/nikola031ue/charts/shophub-discord` |
+| `shophub-discord` | One `DiscordChannel` for platform/cluster alerts (Requirement 4.1) and the alert route to it. | released | `oci://ghcr.io/nikola031ue/charts/shophub-discord` |
 
 Pull any chart anonymously, e.g.:
 
 ```bash
 helm show chart oci://ghcr.io/nikola031ue/charts/shophub --version 0.1.0
 ```
+
+## Monitoring (spec 006)
+
+Everything here is rendered only where the monitoring CRDs exist, so the charts also install without the
+monitoring. The stack itself (Prometheus, Alertmanager, Grafana, Loki, Alloy, Tempo) is upstream charts in
+`kube-state`.
+
+| Where | What |
+|-------|------|
+| `shophub/charts/monitoring/dashboards/` | platform and payments dashboards |
+| `shophub/charts/monitoring/templates/rules.yaml` | alert rules; promtool tests in `.github/tests/rules/` |
+| `shop-operator/files/shop-dashboard.json` | template of every shop's dashboard (`__SHOP__`, `__NAME__`) |
+| `shophub-discord/templates/alertmanagerconfig.yaml` | route of all alerts to `platform-alerts` |
+
+- `monitoring.otlpEndpoint` (`shop-operator`) and `tracing.otlpEndpoint` (`shophub`) turn traces on; empty by default.
+- Panels need explicit colour steps (Grafana's hidden default is red from 80 on), and Loki panels
+  show dropped lines next to their numbers; both are checked in CI.
+- No rule looks at pod restarts or OOM kills, and `TargetDown` watches only the jobs other alerts need.
 
 ## Versioning and publishing
 
