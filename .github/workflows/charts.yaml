@@ -335,8 +335,16 @@ jobs:
 
   workflows:
     name: workflows
-    # Shared workflow check (spec 007 FR-008); local path only until the shared workflows are tagged v1.0.0 (T015 pins @<sha> # v1.0.0).
+    # Shared workflow check (spec 007 FR-008), the tagged version every repository uses (pinned @<sha> # vX.Y.Z; Dependabot moves the pin).
     # A job that calls a reusable workflow can't set timeout-minutes; the called job has its own (10 min).
+    uses: nikola031ue/helm-charts-spec/.github/workflows/reusable-workflow-check.yaml@e09620a5c7914a46a408ddd89d0f02c822de25bb # v1.0.0
+    permissions:
+      contents: read
+
+  workflows-local:
+    name: workflows-local
+    # This branch's own copy of the shared check, PR only, so a change to it is tested before it is tagged (not required).
+    if: github.event_name == 'pull_request'
     uses: ./.github/workflows/reusable-workflow-check.yaml
     permissions:
       contents: read

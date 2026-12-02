@@ -1,5 +1,6 @@
 # PR title check (spec 007 FR-004): the squash merge lands with the PR title, so the title must be a Conventional Commit.
-# Local path only until the shared workflows are tagged v1.0.0 (T015 pins @<sha> # v1.0.0).
+# `title` runs the tagged version every repository uses (pinned @<sha> # vX.Y.Z; Dependabot moves the pin). `title-local` runs this
+# branch's own copy, so a change to the shared check is tested on its own PR before it is tagged (not required).
 name: pr-title
 
 on:
@@ -11,4 +12,8 @@ permissions: {}
 jobs:
   title:
     name: title
+    uses: nikola031ue/helm-charts-spec/.github/workflows/reusable-pr-title.yaml@e09620a5c7914a46a408ddd89d0f02c822de25bb # v1.0.0
+
+  title-local:
+    name: title-local
     uses: ./.github/workflows/reusable-pr-title.yaml

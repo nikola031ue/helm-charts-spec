@@ -98,6 +98,14 @@ monitoring. The stack itself (Prometheus, Alertmanager, Grafana, Loki, Alloy, Te
 | `install` | PR | every chart installs on a kind cluster with default values (with the CNPG operator for `shophub`); ShopHub's rollout and its RBAC checked with `kubectl auth can-i` |
 | `publish` | push to `main` | push unpublished chart versions to GHCR |
 | `verify-public` | after `publish` | every chart version is pullable anonymously |
+| `title / check` | PR (opened, edited, synchronize, reopened) | shared: the PR title is a Conventional Commit (squash merges land with the PR title) |
+| `workflows / check` | PR, push to `main` | shared: actionlint, GitHub-hosted runners only, `GITHUB_TOKEN` as the only secret, every action pinned to a commit |
+| `title-local / check`, `workflows-local / check` | PR | the same two checks from this branch's own copy, so a change to them is tested before it is tagged; not required |
+
+**Shared workflows** (spec 007): `.github/workflows/reusable-pr-title.yaml` and `reusable-workflow-check.yaml` are called by all five
+repositories, pinned to the commit of a SemVer tag of this repository (`@<sha> # vX.Y.Z`). A change is merged here first (tested by the
+`-local` jobs), then tagged after approval; Dependabot then proposes the new pin in every repository. Every job has a time limit, and
+Dependabot proposes action updates once a month. The full contract is `shophub-specs/specs/007-ci/contracts/ci.md`.
 
 ## Branch protection
 
@@ -108,7 +116,8 @@ approvals; self-review + required CI instead):
 gh api -X PUT repos/nikola031ue/helm-charts-spec/branches/main/protection --input - <<'EOF'
 {
   "required_status_checks": { "strict": true,
-    "contexts": ["layout", "lint", "template", "version", "install"] },
+    "contexts": ["layout", "lint", "template", "version", "install", "rbac-drift", "title / check",
+      "workflows / check"] },
   "enforce_admins": true,
   "required_pull_request_reviews": { "required_approving_review_count": 0 },
   "restrictions": null,
