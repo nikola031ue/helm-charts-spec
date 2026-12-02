@@ -1,0 +1,81 @@
+# Shared workflow check (spec 007 FR-008, contracts/ci.md "Workflow rules"), called by all five repositories at one pinned tag commit.
+# Checks the CALLING repository's workflows: actionlint, plus the project's rules (GitHub-hosted runners only, GITHUB_TOKEN as the only
+# secret, every action pinned to a commit). With only GitHub's runners and no other secret, no job can reach the maintainer's cluster.
+name: reusable-workflow-check
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      # sha256 of actionlint_1.7.12_linux_amd64.tar.gz, from the release's checksums file (2026-12-02)
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install actionlint (checksum verified)
+        run: |
+          set -euo pipefail
+          f="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$f" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$f"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" actionlint
+      - name: Workflows follow the project's rules
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          wf=(.github/workflows/*.yml .github/workflows/*.yaml)
+          act=(.github/actions/*/action.yml .github/actions/*/action.yaml)
+          files=("${wf[@]}" "${act[@]}")
+          n=0
+          report() { echo "::error file=$1,line=$2::$3"; echo "$1:$2: $3"; n=$((n + 1)); }
+
+          # 1. Syntax and expressions (shellcheck and pyflakes off: scripts are linted by each repository's own jobs).
+          if ((${#wf[@]})); then
+            out="$("$RUNNER_TEMP/actionlint" -oneline -no-color -shellcheck= -pyflakes= "${wf[@]}" || true)"
+            if [[ -n "$out" ]]; then
+              echo "$out"
+              n=$((n + $(printf '%s\n' "$out" | grep -c .)))
+            fi
+          fi
+
+          for f in "${files[@]}"; do
+            # 2. GitHub-hosted runners only.
+            while IFS=: read -r line rest; do
+              v="$(sed -E 's/^[^:]*runs-on:[[:space:]]*//; s/[[:space:]]+#.*$//; s/^["'\'']//; s/["'\'']$//' <<<"$rest")"
+              [[ "$v" =~ ^ubuntu-[[:lower:][:digit:].]+$ ]] || report "$f" "$line" "runs-on must be a GitHub-hosted ubuntu-* label, got: '$v'"
+            done < <(grep -nE '^[[:space:]]*(-[[:space:]]*)?runs-on:' "$f" || true)
+
+            # 3. GITHUB_TOKEN is the only secret: no other secrets.* in an expression, no secrets: key (inherit or mapping).
+            while IFS=: read -r line rest; do
+              exprs="$(grep -oE '\$\{\{[^}]*\}\}' <<<"$rest" || true)"
+              left="$(sed -E 's/secrets\.GITHUB_TOKEN//g' <<<"$exprs")"
+              if grep -qE '(^|[^[:alnum:]_.])secrets([^[:alnum:]_]|$)' <<<"$left"; then
+                report "$f" "$line" "only secrets.GITHUB_TOKEN may be used: $(tr '\n' ' ' <<<"$exprs")"
+              fi
+            done < <(grep -nE '\$\{\{[^}]*secrets' "$f" || true)
+            while IFS=: read -r line rest; do
+              report "$f" "$line" "no secrets: key allowed (inherit or mapping)"
+            done < <(grep -nE '^[[:space:]]*secrets:' "$f" || true)
+
+            # 4. Every action pinned: ./local, docker://...@sha256:<64 hex>, or ...@<40 hex>.
+            while IFS=: read -r line rest; do
+              v="$(sed -E 's/^[^:]*uses:[[:space:]]*//; s/[[:space:]]+#.*$//; s/^["'\'']//; s/["'\'']$//' <<<"$rest")"
+              [[ "$v" == ./* || "$v" =~ ^docker://.+@sha256:[0-9a-f]{64}$ || "$v" =~ ^[^@[:space:]]+@[0-9a-f]{40}$ ]] \
+                || report "$f" "$line" "action not pinned to a full commit: $v"
+            done < <(grep -nE '^[[:space:]]*(-[[:space:]]*)?uses:' "$f" || true)
+          done
+
+          echo "files checked: ${#files[@]}"
+          echo "findings: $n"
+          ((n == 0))
