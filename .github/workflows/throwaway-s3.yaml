@@ -1,0 +1,9 @@
+name: throwaway-s3
+on: workflow_dispatch
+permissions: {}
+jobs:
+  forbidden:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ secrets.MADE_UP }}"
