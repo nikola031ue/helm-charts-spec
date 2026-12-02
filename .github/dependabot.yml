@@ -1,0 +1,20 @@
+# Spec 007 FR-006: monthly, one grouped PR for all GitHub Actions, including the shared workflows' pin (tags vX.Y.Z in helm-charts-spec).
+# Titles start with "ci(deps):", which passes the PR title check. Nothing is merged automatically.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+      include: scope
+    cooldown:
+      # The shared workflows (helm-charts-spec), reviewed and tagged by the maintainer, skip the waiting period;
+      # third-party actions keep 3 days (spec 007 S7).
+      default-days: 3
+      exclude:
+        - "nikola031ue/helm-charts-spec/*"
