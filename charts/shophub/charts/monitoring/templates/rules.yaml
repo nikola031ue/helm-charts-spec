@@ -105,9 +105,11 @@ spec:
     - name: monitoring
       rules:
         # absent() covers a target that disappeared altogether; up == 0 one that doesn't answer.
+        # Shops one by one, and without absent(): no shop at all is normal.
         - alert: TargetDown
           expr: |
-            max by (job) (up{job=~"kubelet|kube-state-metrics|node-exporter|apiserver|traefik|loki|alloy|tempo"}) == 0
+            max by (job) (up{job=~"kubelet|kube-state-metrics|node-exporter|apiserver|traefik|loki|alloy|tempo|shop-operator|shophub|kps-prometheus|kps-alertmanager"}) == 0
+              or max by (job, shop) (up{job="{{ .Values.shopsNamespace }}/shops"}) == 0
               or absent(up{job="kubelet"})
               or absent(up{job="kube-state-metrics"})
               or absent(up{job="node-exporter"})
@@ -116,8 +118,12 @@ spec:
               or absent(up{job="loki"})
               or absent(up{job="alloy"})
               or absent(up{job="tempo"})
+              or absent(up{job="shop-operator"})
+              or absent(up{job="shophub"})
+              or absent(up{job="kps-prometheus"})
+              or absent(up{job="kps-alertmanager"})
           for: 5m
           labels: {severity: warning}
           annotations:
-            summary: {{ printf "{{ $labels.job }} is not being measured; alerts that need it are blind." | quote }}
+            summary: {{ printf "{{ $labels.job }}{{ with $labels.shop }} ({{ . }}){{ end }} is not being measured; alerts that need it are blind." | quote }}
 {{- end }}

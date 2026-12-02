@@ -244,6 +244,16 @@ tests:
         values: '1x20'
       - series: 'up{job="tempo", instance="a"}'
         values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
     alert_rule_test:
       - eval_time: 4m
         alertname: TargetDown
@@ -275,6 +285,16 @@ tests:
         values: '0x20'
       - series: 'up{job="tempo", instance="a"}'
         values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
     alert_rule_test:
       - eval_time: 10m
         alertname: TargetDown
@@ -298,6 +318,16 @@ tests:
       - series: 'up{job="alloy", instance="a"}'
         values: '1x20'
       - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
         values: '1x20'
     alert_rule_test:
       - eval_time: 4m
@@ -328,6 +358,16 @@ tests:
         values: '1x20'
       - series: 'up{job="tempo", instance="a"}'
         values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
     alert_rule_test:
       - eval_time: 4m
         alertname: TargetDown
@@ -356,6 +396,16 @@ tests:
       - series: 'up{job="alloy", instance="a"}'
         values: '0x20'
       - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
         values: '1x20'
     alert_rule_test:
       - eval_time: 4m
@@ -386,6 +436,16 @@ tests:
         values: '0x20'
       - series: 'up{job="alloy", instance="a"}'
         values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
     alert_rule_test:
       - eval_time: 4m
         alertname: TargetDown
@@ -412,6 +472,16 @@ tests:
       - series: 'up{job="alloy", instance="a"}'
         values: '1x20'
       - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
         values: '1x20'
     alert_rule_test:
       - eval_time: 4m
@@ -440,6 +510,16 @@ tests:
         values: '1x20'
       - series: 'up{job="tempo", instance="a"}'
         values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
     alert_rule_test:
       - eval_time: 4m
         alertname: TargetDown
@@ -466,6 +546,16 @@ tests:
       - series: 'up{job="loki", instance="a"}'
         values: '1x20'
       - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
         values: '1x20'
     alert_rule_test:
       - eval_time: 4m
@@ -494,6 +584,16 @@ tests:
         values: '1x20'
       - series: 'up{job="alloy", instance="a"}'
         values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
     alert_rule_test:
       - eval_time: 4m
         alertname: TargetDown
@@ -521,6 +621,16 @@ tests:
         values: '1x20'
       - series: 'up{job="tempo", instance="a"}'
         values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
     alert_rule_test:
       - eval_time: 4m
         alertname: TargetDown
@@ -531,3 +641,423 @@ tests:
           - exp_labels: {severity: "warning", job: "node-exporter"}
             exp_annotations: {summary: "node-exporter is not being measured; alerts that need it are blind."}
 
+  - name: shop-operator doesn't answer
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '0x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "shop-operator"}
+            exp_annotations: {summary: "shop-operator is not being measured; alerts that need it are blind."}
+
+  - name: shop-operator disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "shop-operator"}
+            exp_annotations: {summary: "shop-operator is not being measured; alerts that need it are blind."}
+
+  - name: shophub doesn't answer
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '0x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "shophub"}
+            exp_annotations: {summary: "shophub is not being measured; alerts that need it are blind."}
+
+  - name: shophub disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "shophub"}
+            exp_annotations: {summary: "shophub is not being measured; alerts that need it are blind."}
+
+  - name: kps-prometheus doesn't answer
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '0x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "kps-prometheus"}
+            exp_annotations: {summary: "kps-prometheus is not being measured; alerts that need it are blind."}
+
+  - name: kps-prometheus disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "kps-prometheus"}
+            exp_annotations: {summary: "kps-prometheus is not being measured; alerts that need it are blind."}
+
+  - name: kps-alertmanager doesn't answer
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '0x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "kps-alertmanager"}
+            exp_annotations: {summary: "kps-alertmanager is not being measured; alerts that need it are blind."}
+
+  - name: kps-alertmanager disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "kps-alertmanager"}
+            exp_annotations: {summary: "kps-alertmanager is not being measured; alerts that need it are blind."}
+
+  - name: one copy of a shop doesn't answer
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="b"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts: []
+
+  - name: a shop doesn't answer
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="a"}'
+        values: '0x20'
+      - series: 'up{job="shops/shops", shop="sa", instance="b"}'
+        values: '0x20'
+      - series: 'up{job="shops/shops", shop="sb", instance="c"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {severity: "warning", job: "shops/shops", shop: "sa"}
+            exp_annotations: {summary: "shops/shops (sa) is not being measured; alerts that need it are blind."}
+
+  - name: no shop at all is fine
+    interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kube-state-metrics", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="node-exporter", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="apiserver", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="traefik", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="loki", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="alloy", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="tempo", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shop-operator", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="shophub", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-prometheus", instance="a"}'
+        values: '1x20'
+      - series: 'up{job="kps-alertmanager", instance="a"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TargetDown
+        exp_alerts: []
