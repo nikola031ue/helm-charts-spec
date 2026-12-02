@@ -1,0 +1,14 @@
+# PR title check (spec 007 FR-004): the squash merge lands with the PR title, so the title must be a Conventional Commit.
+# Local path only until the shared workflows are tagged v1.0.0 (T015 pins @<sha> # v1.0.0).
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  title:
+    name: title
+    uses: ./.github/workflows/reusable-pr-title.yaml
